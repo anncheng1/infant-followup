@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preterm Infant Follow-Up Clinic</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --teal: #00695c;
+    --teal-light: #e0f2f1;
+    --teal-mid: #b2dfdb;
+    --amber: #e65100;
+    --amber-light: #fff3e0;
+    --blue: #1565c0;
+    --blue-light: #e3f2fd;
+    --red: #c62828;
+    --red-light: #ffebee;
+    --green: #2e7d32;
+    --green-light: #e8f5e9;
+    --purple: #6a1b9a;
+    --purple-light: #f3e5f5;
+    --ink: #1a2332;
+    --ink-mid: #4a5568;
+    --ink-light: #718096;
+    --border: #dde3eb;
+    --bg: #f7f9fc;
+    --white: #ffffff;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ─── HEADER ─── */
+  .app-header {
+    background: var(--teal);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .app-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    letter-spacing: 0.3px;
+  }
+  .app-header .subtitle { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-outline { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); }
+  .btn-outline:hover { background: rgba(255,255,255,0.25); }
+  .btn-white { background: white; color: var(--teal); }
+  .btn-white:hover { background: var(--teal-light); }
+  .btn-amber { background: var(--amber); color: white; }
+  .btn-amber:hover { background: #bf360c; }
+  .btn-teal { background: var(--teal); color: white; }
+  .btn-teal:hover { background: #004d40; }
+  .btn-blue { background: var(--blue); color: white; }
+  .btn-blue:hover { background: #0d47a1; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-red:hover { background: #b71c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ─── LAYOUT ─── */
+  .app-body { display: flex; min-height: calc(100vh - 60px); }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 260px;
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+  }
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    margin: 12px 0 4px;
+    padding: 0 8px;
+  }
+  .nav-item {
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--teal-light); color: var(--teal); }
+  .nav-item.active { background: var(--teal-light); color: var(--teal); font-weight: 600; }
+  .nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 1px 6px;
+  }
+
+  /* ─── PATIENT SELECTOR ─── */
+  .patient-select-area {
+    padding: 8px;
+    background: var(--teal-light);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .patient-select-area select {
+    width: 100%;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--teal-mid);
+    border-radius: 6px;
+    padding: 6px 8px;
+    background: white;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .patient-select-area label { font-size: 11px; font-weight: 600; color: var(--teal); }
+
+  /* ─── MAIN CONTENT ─── */
+  .main { flex: 1; padding: 20px 24px; overflow-y: auto; }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── CARD ─── */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+  }
+  .card-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 18px; }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--ink-mid); letter-spacing: 0.3px; text-transform: uppercase; }
+  .field input, .field select, .field textarea {
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: white;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,105,92,0.08);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field-computed {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  /* ─── CORRECTED AGE DISPLAY ─── */
+  .age-banner {
+    background: linear-gradient(135deg, var(--teal) 0%, #00897b 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .age-stat { text-align: center; }
+  .age-stat .label { font-size: 10px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .age-stat .value { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  .age-stat .unit { font-size: 11px; opacity: 0.7; }
+
+  /* ─── CHECKBOX GROUPS ─── */
+  .check-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .check-item input[type="checkbox"] { display: none; }
+  .check-item.checked { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .check-item.red.checked { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .check-item.amber.checked { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+  .check-box { width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .check-box::after { content: '✓'; font-size: 10px; display: none; }
+  .check-item.checked .check-box::after { display: block; }
+
+  /* ─── DEVELOPMENTAL ─── */
+  .dev-age-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+  .dev-tab {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--ink-mid);
+  }
+  .dev-tab.active { background: var(--teal); color: white; border-color: var(--teal); }
+  .dev-tab.auto { border-color: var(--amber); color: var(--amber); }
+  .dev-domain {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .dev-domain h4 { font-size: 12px; font-weight: 700; color: var(--ink-mid); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+
+  /* ─── RED FLAGS ─── */
+  .red-flags-box {
+    background: var(--red-light);
+    border: 1.5px solid #ef9a9a;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .red-flags-box h4 { color: var(--red); font-size: 13px; margin-bottom: 10px; font-weight: 700; }
+
+  /* ─── GROWTH CHART ─── */
+  .chart-container { position: relative; height: 380px; }
+  .chart-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* ─── VISITS TABLE ─── */
+  .visits-table { width: 100%; border-collapse: collapse; }
+  .visits-table th {
+    background: var(--teal);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .visits-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .visits-table tr:hover td { background: var(--teal-light); }
+  .visits-table tr.selected td { background: var(--teal-light); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+
+  /* ─── DATA EXPORT ─── */
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .export-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .export-card:hover { border-color: var(--teal); box-shadow: 0 4px 16px rgba(0,105,92,0.1); transform: translateY(-2px); }
+  .export-card .icon { font-size: 36px; margin-bottom: 10px; }
+  .export-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .export-card p { font-size: 12px; color: var(--ink-light); }
+
+  /* ─── IMPRESSION ─── */
+  .impression-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .imp-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--ink-mid);
+    user-select: none;
+  }
+  .imp-pill.selected { background: var(--teal); color: white; border-color: var(--teal); }
+  .imp-pill.warn.selected { background: var(--amber); border-color: var(--amber); color: white; }
+  .imp-pill.danger.selected { background: var(--red); border-color: var(--red); color: white; }
+
+  /* ─── PRINT ─── */
+  @media print {
+    .app-header, .sidebar, .no-print { display: none !important; }
+    .app-body { display: block; }
+    .main { padding: 10px; }
+    .section { display: block !important; }
+    .section:not(.active) { page-break-after: always; }
+    .card { box-shadow: none; border: 1px solid #ccc; margin-bottom: 12px; }
+    body { font-size: 12px; }
+    .age-banner { background: #00695c !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .sidebar { width: 220px; }
+    .form-grid-3, .form-grid-4 { grid-template-columns: 1fr 1fr; }
+    .age-banner { grid-template-columns: 1fr 1fr; }
+    .export-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ─── UTILITIES ─── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .text-sm { font-size: 12px; color: var(--ink-light); }
+  .text-muted { color: var(--ink-light); }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .spacer { flex: 1; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-8 { margin-bottom: 8px; }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .section-desc { color: var(--ink-light); font-size: 13px; margin-bottom: 16px; }
+  .info-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div>
+    <h1>🍼 Preterm Infant Follow-Up Clinic</h1>
+    <div class="subtitle">Hospital Miri · Neonatology Unit</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline no-print" onclick="newVisit()">＋ New Visit</button>
+    <button class="btn btn-outline no-print" onclick="printRecord()">🖨 Print</button>
+    <button class="btn btn-white no-print" onclick="exportPDF()">📄 Export PDF</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <!-- SIDEBAR -->
+  <nav class="sidebar no-print">
+    <div class="patient-select-area">
+      <label>Active Patient</label>
+      <select id="patientSelector" onchange="loadPatient(this.value)">
+        <option value="">— Select patient —</option>
+      </select>
+    </div>
+    <button class="btn btn-teal btn-sm" style="width:100%; margin-bottom:8px;" onclick="newPatient()">＋ New Patient</button>
+
+    <div class="sidebar-section-label">Record</div>
+    <button class="nav-item active" onclick="showSection('demographics', this)"><span class="icon">👤</span> Demographics</button>
+    <button class="nav-item" onclick="showSection('growth', this)"><span class="icon">📏</span> Growth & Nutrition</button>
+    <button class="nav-item" onclick="showSection('chart', this)"><span class="icon">📈</span> Growth Chart</button>
+    <button class="nav-item" onclick="showSection('developmental', this)"><span class="icon">🧠</span> Developmental</button>
+    <button class="nav-item" onclick="showSection('medical', this)"><span class="icon">🏥</span> Medical Issues</button>
+    <button class="nav-item" onclick="showSection('plan', this)"><span class="icon">📋</span> Plan & Referrals</button>
+    <button class="nav-item" onclick="showSection('impression', this)"><span class="icon">💬</span> Impression</button>
+
+    <div class="sidebar-section-label">Clinic</div>
+    <button class="nav-item" onclick="showSection('visits', this)"><span class="icon">📅</span> Visit History</button>
+    <button class="nav-item" onclick="showSection('export', this)"><span class="icon">💾</span> Data Export</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- ══════════════ DEMOGRAPHICS ══════════════ -->
+    <div id="section-demographics" class="section active">
+      <div class="section-title">Patient Demographics</div>
+      <div class="section-desc">Birth details and corrected gestational age calculator</div>
+
+      <!-- Age Banner -->
+      <div class="age-banner" id="ageBanner">
+        <div class="age-stat">
+          <div class="label">Chronological Age</div>
+          <div class="value" id="chronoAge">—</div>
+          <div class="unit">months</div>
+        </div>
+        <div class="age-stat">
+          <div class="label">Corrected Age</div>
+          <div class="value" id="correctedAge">—</div>
+          <div class="unit">months</div>
+        </div>
+        <div class="age-stat">
+          <div class="label">Correction Used</div>
+          <div class="value" id="correctionValue">—</div>
+          <div class="unit">weeks</div>
+        </div>
+        <div class="age-stat">
+          <div class="label">Use Corrected Age?</div>
+          <div class="value" id="useCorrection">—</div>
+          <div class="unit" id="ageNote"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>🏷️ Patient Information</h3></div>
+        <div class="card-body">
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="patientName" placeholder="e.g. Ahmad bin Ali" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>MyKID / IC No.</label>
+              <input type="text" id="myKID" placeholder="e.g. 230101-13-XXXX" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>MRN</label>
+              <input type="text" id="mrn" placeholder="Hospital MRN" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Date of Birth</label>
+              <input type="date" id="dob" onchange="computeAges(); autosave()">
+            </div>
+            <div class="field">
+              <label>Gestational Age at Birth</label>
+              <input type="number" id="gaBirth" min="22" max="42" step="0.1" placeholder="e.g. 28.5 weeks" onchange="computeAges(); autosave()">
+            </div>
+            <div class="field">
+              <label>Birth Weight (g)</label>
+              <input type="number" id="birthWeight" placeholder="e.g. 1200" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Sex</label>
+              <select id="sex" onchange="renderGrowthChart(); autosave()">
+                <option value="">— Select —</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ethnicity</label>
+              <input type="text" id="ethnicity" placeholder="e.g. Malay, Iban, Chinese" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Parent / Guardian</label>
+              <input type="text" id="guardian" placeholder="Name" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Contact No.</label>
+              <input type="text" id="contact" placeholder="Phone number" oninput="autosave()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>📅 Visit Details</h3></div>
+        <div class="card-body">
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label>Visit Date</label>
+              <input type="date" id="visitDate" onchange="computeAges(); autosave()">
+            </div>
+            <div class="field">
+              <label>Chronological Age (auto)</label>
+              <input type="text" id="chronoAgeField" class="field-computed" readonly placeholder="Auto-calculated">
+            </div>
+            <div class="field">
+              <label>Corrected Age (auto)</label>
+              <input type="text" id="correctedAgeField" class="field-computed" readonly placeholder="Auto-calculated">
+            </div>
+            <div class="field">
+              <label>Attending Clinician</label>
+              <input type="text" id="clinician" placeholder="Dr." oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Next Visit</label>
+              <input type="date" id="nextVisit" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Visit Type</label>
+              <select id="visitType" onchange="autosave()">
+                <option>Routine Follow-Up</option>
+                <option>Early Concern</option>
+                <option>Post-Discharge</option>
+                <option>Annual Review</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>😟 Parental Concerns</h3></div>
+        <div class="card-body">
+          <div class="check-group" id="parentalConcerns">
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Feeding
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Development / Movement
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Breathing
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Vision / Hearing
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Sleep / Behaviour
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Nutrition / Weight
+            </label>
+            <label class="check-item" onclick="toggleCheck(this)">
+              <span class="check-box"></span> Speech
+            </label>
+          </div>
+          <div class="field mt-8">
+            <label>Other concerns</label>
+            <textarea id="otherConcerns" placeholder="Describe additional concerns..." oninput="autosave()"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ GROWTH & NUTRITION ══════════════ -->
+    <div id="section-growth" class="section">
+      <div class="section-title">Growth & Nutrition</div>
+      <div class="section-desc">Anthropometric measurements and feeding review</div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📏 Anthropometrics</h3>
+          <span class="info-chip" id="growthAgeNote">—</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid form-grid-4">
+            <div class="field">
+              <label>Weight (kg)</label>
+              <input type="number" id="weight" step="0.01" placeholder="e.g. 5.20" onchange="computeZScores(); autosave(); renderGrowthChart()">
+            </div>
+            <div class="field">
+              <label>Weight-for-age Z</label>
+              <input type="text" id="wzScore" class="field-computed" readonly placeholder="Auto">
+            </div>
+            <div class="field">
+              <label>Length / Height (cm)</label>
+              <input type="number" id="length" step="0.1" placeholder="e.g. 58.0" onchange="computeZScores(); autosave(); renderGrowthChart()">
+            </div>
+            <div class="field">
+              <label>Length-for-age Z</label>
+              <input type="text" id="lzScore" class="field-computed" readonly placeholder="Auto">
+            </div>
+            <div class="field">
+              <label>Head Circumference (cm)</label>
+              <input type="number" id="hc" step="0.1" placeholder="e.g. 36.5" onchange="computeZScores(); autosave(); renderGrowthChart()">
+            </div>
+            <div class="field">
+              <label>HC-for-age Z</label>
+              <input type="text" id="hczScore" class="field-computed" readonly placeholder="Auto">
+            </div>
+            <div class="field">
+              <label>Chart Used</label>
+              <select id="chartUsed" onchange="autosave()">
+                <option value="WHO">WHO (corrected age)</option>
+                <option value="Fenton">Fenton (corrected age)</option>
+                <option value="CDC">CDC (chrono age)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Growth Velocity Appropriate</label>
+              <select id="growthVelocity" onchange="autosave()">
+                <option value="">— Select —</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Borderline">Borderline</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>🍼 Feeding Review</h3></div>
+        <div class="card-body">
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label>Feeding Type</label>
+              <div class="check-group" id="feedingType" style="margin-top:0">
+                <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Breastfeeding</label>
+                <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> EBM</label>
+                <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Formula</label>
+                <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Mixed</label>
+                <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span> Solids introduced</label>
+              </div>
+            </div>
+            <div class="field">
+              <label>Formula (if used)</label>
+              <input type="text" id="formulaSpec" placeholder="Brand / type" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Fortification</label>
+              <select id="fortification" onchange="autosave()">
+                <option value="">— Select —</option>
+                <option>Yes</option>
+                <option>No</option>
+              </select>
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label>Oral–Motor Skills</label>
+              <select id="oralMotor" onchange="autosave()">
+                <option value="">— Select —</option>
+                <option>Normal</option>
+                <option>Uncoordinated</option>
+                <option>Needs pacing</option>
+                <option>Tube dependent</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Vomiting / Reflux</label>
+              <input type="text" id="reflux" placeholder="Describe" oninput="autosave()">
+            </div>
+            <div class="field">
+              <label>Aspiration Concern</label>
+              <select id="aspiration" onchange="autosave()">
+                <option value="">— Select —</option>
+                <option>No</option>
+                <option>Yes — silent</option>
+                <option>Yes — overt</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 3">
+              <label>Feeding tolerance / notes</label>
+              <textarea id="feedingNotes" placeholder="Additional notes on feeding..." oninput="autosave()"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ GROWTH CHART ══════════════ -->
+    <div id="section-chart" class="section">
+      <div class="section-title">Growth Chart</div>
+      <div class="section-desc">WHO standards with corrected age (auto) until 24m, then chronological age</div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Weight-for-Age</h3>
+          <div class="chart-controls no-print">
+            <select id="chartParam" onchange="renderGrowthChart()" style="padding:6px 10px; border:1.5px solid var(--border); border-radius:6px; font-family:inherit;">
+              <option value="weight">Weight (kg)</option>
+              <option value="length">Length/Height (cm)</option>
+              <option value="hc">Head Circumference (cm)</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="growthChart"></canvas>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#ef5350"></div> -3 SD</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div> -2 SD</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#00695c"></div> Median</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div> +2 SD</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ef5350"></div> +3 SD</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1565c0; width:16px; height:4px; border-radius:2px;"></div> Patient data</div>
+          </div>
+          <div id="chartNoteBox" class="mt-8 text-sm" style="color: var(--teal); font-weight:500;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ DEVELOPMENTAL ══════════════ -->
+    <div id="section-developmental" class="section">
+      <div class="section-title">Developmental Screening</div>
+      <div class="section-desc">Corrected age–specific milestones across all domains</div>
+
+      <div class="card">
+        <div class="card-header"><h3>🎯 Age Category</h3></div>
+        <div class="card-body">
+          <div class="dev-age-tabs" id="devTabs">
+            <button class="dev-tab" data-age="3" onclick="selectDevAge(3,this)">3m CA</button>
+            <button class="dev-tab" data-age="6" onclick="selectDevAge(6,this)">6m CA</button>
+            <button class="dev-tab" data-age="9" onclick="selectDevAge(9,this)">9m CA</button>
+            <button class="dev-tab" data-age="12" onclick="selectDevAge(12,this)">12m CA</button>
+            <button class="dev-tab" data-age="15" onclick="selectDevAge(15,this)">15m CA</button>
+            <button class="dev-tab" data-age="18" onclick="selectDevAge(18,this)">18m CA</button>
+            <button class="dev-tab" data-age="24" onclick="selectDevAge(24,this)">24m CA</button>
+          </div>
+          <div id="devContent"></div>
+
+          <hr class="divider">
+          <div class="red-flags-box">
+            <h4>🚩 Red Flags — Check All That Apply (Any Visit)</h4>
+            <div class="check-group" id="redFlagsGroup">
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No social smile by 3m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No babbling by 6–9m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No sitting by 9m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No pincer grasp by 12m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No single words by 15–18m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>No 2-word phrases by 24m</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>Persistent asymmetry</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>Hand preference &lt;12 months</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>Loss of acquired skills</label>
+              <label class="check-item red" onclick="toggleCheck(this)"><span class="check-box"></span>Poor joint attention / no pointing (ASD concern)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ MEDICAL ISSUES ══════════════ -->
+    <div id="section-medical" class="section">
+      <div class="section-title">Medical Issues Review</div>
+      <div class="section-desc">Ongoing organ system review</div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>🫁 Respiratory / BPD</label>
+              <textarea id="resp" placeholder="Oxygen use, inhalers, recent admissions, CLD status..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field">
+              <label>❤️ Cardiac</label>
+              <textarea id="cardiac" placeholder="PDA, murmur, follow-up status, echo results..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field">
+              <label>🧠 Neurology</label>
+              <textarea id="neuro" placeholder="Seizures, tone issues, IVH grade, cranial imaging..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field">
+              <label>👁️ Vision / ROP</label>
+              <textarea id="vision" placeholder="Last ophthalmology visit, ROP stage, laser Rx, glasses..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field">
+              <label>👂 Hearing</label>
+              <textarea id="hearing" placeholder="NBHS status, repeat testing, OAE/AABR, audiology..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field">
+              <label>🦴 Endocrine / MBD</label>
+              <textarea id="endo" placeholder="TFTs after prematurity, metabolic bone disease, Ca/Phos/ALP..." oninput="autosave()"></textarea>
+            </div>
+            <div class="field" style="grid-column: span 2">
+              <label>💊 Current Medications</label>
+              <textarea id="meds" placeholder="Iron, vitamins, diuretics, caffeine, inhalers, others..." oninput="autosave()" style="min-height:50px;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ PLAN & REFERRALS ══════════════ -->
+    <div id="section-plan" class="section">
+      <div class="section-title">Plan & Referrals</div>
+      <div class="section-desc">Therapies, investigations, counselling, and follow-up planning</div>
+
+      <div class="card">
+        <div class="card-header"><h3>🔄 Therapy Referrals</h3></div>
+        <div class="card-body">
+          <div class="check-group" id="therapyGroup">
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Physiotherapy</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Occupational Therapy</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Speech & Feeding Therapy</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Early Intervention Programme</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Rehabilitation Medicine</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Paediatric Neurology</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Ophthalmology</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Audiology</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>🔬 Investigations</h3></div>
+        <div class="card-body">
+          <div class="check-group" id="invGroup">
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>MRI Brain</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Cranial Ultrasound</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>TFT</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Bone Profile</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>FBC / Iron studies</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>VFSS / Feeding evaluation</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Vision assessment</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Hearing assessment</label>
+          </div>
+          <div class="field mt-8">
+            <label>Other investigations</label>
+            <textarea id="otherInv" placeholder="Specify..." oninput="autosave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>💬 Counselling Provided</h3></div>
+        <div class="card-body">
+          <div class="check-group" id="counselGroup">
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Milestones & expectations</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Home physio / exercises</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Feeding & nutrition plan</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>When to return early</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Immunisation advice</label>
+            <label class="check-item" onclick="toggleCheck(this)"><span class="check-box"></span>Breastfeeding support</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>📝 Additional Notes</h3></div>
+        <div class="card-body">
+          <div class="field">
+            <textarea id="planNotes" rows="4" placeholder="Free text plan notes..." oninput="autosave()"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ IMPRESSION ══════════════ -->
+    <div id="section-impression" class="section">
+      <div class="section-title">Clinical Impression</div>
+      <div class="section-desc">Overall assessment for this visit</div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="impression-pills" id="impressionGroup">
+            <div class="imp-pill" onclick="toggleImpression(this)">✅ Normal developmental progress</div>
+            <div class="imp-pill warn" onclick="toggleImpression(this)">⚠️ Minor concerns — monitor</div>
+            <div class="imp-pill danger" onclick="toggleImpression(this)">🔴 High-risk — motor delay</div>
+            <div class="imp-pill danger" onclick="toggleImpression(this)">🔴 High-risk — CP</div>
+            <div class="imp-pill warn" onclick="toggleImpression(this)">⚠️ High-risk — language delay</div>
+            <div class="imp-pill warn" onclick="toggleImpression(this)">⚠️ Nutritional / growth concern</div>
+            <div class="imp-pill warn" onclick="toggleImpression(this)">⚠️ Feeding difficulty</div>
+            <div class="imp-pill danger" onclick="toggleImpression(this)">🔴 Hearing loss suspected</div>
+            <div class="imp-pill danger" onclick="toggleImpression(this)">🔴 Vision concern</div>
+            <div class="imp-pill warn" onclick="toggleImpression(this)">⚠️ ASD screen positive</div>
+          </div>
+          <div class="field mt-16">
+            <label>Other / Additional Impression</label>
+            <textarea id="otherImpression" rows="3" placeholder="Free text..." oninput="autosave()"></textarea>
+          </div>
+          <hr class="divider">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-teal" onclick="saveVisit()">💾 Save This Visit</button>
+            <button class="btn btn-outline" style="color:var(--ink); border-color:var(--border); background:white;" onclick="printRecord()">🖨 Print Record</button>
+            <button class="btn btn-amber" onclick="exportPDF()">📄 Export PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ VISIT HISTORY ══════════════ -->
+    <div id="section-visits" class="section">
+      <div class="section-title">Visit History</div>
+      <div class="section-desc">All recorded visits for the active patient</div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📅 Visit Log</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm btn-teal no-print" onclick="newVisit()">＋ New Visit</button>
+            <button class="btn btn-sm btn-blue no-print" onclick="exportVisitsCSV()">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0; overflow-x:auto;">
+          <table class="visits-table" id="visitsTable">
+            <thead>
+              <tr>
+                <th>Visit Date</th>
+                <th>Chrono Age</th>
+                <th>Corrected Age</th>
+                <th>Weight (kg)</th>
+                <th>Length (cm)</th>
+                <th>HC (cm)</th>
+                <th>Impression</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="visitsBody">
+              <tr><td colspan="8" style="text-align:center; color:var(--ink-light); padding:24px;">No visits recorded yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ EXPORT ══════════════ -->
+    <div id="section-export" class="section">
+      <div class="section-title">Data Export & Analysis</div>
+      <div class="section-desc">Extract structured data for audit, research, and reporting</div>
+
+      <div class="export-grid">
+        <div class="export-card" onclick="exportVisitsCSV()">
+          <div class="icon">📊</div>
+          <h4>Export All Visits — CSV</h4>
+          <p>Full visit data table for all patients, ready for Excel / SPSS / R analysis</p>
+        </div>
+        <div class="export-card" onclick="exportPatientJSON()">
+          <div class="icon">🗂️</div>
+          <h4>Export Patient JSON</h4>
+          <p>Complete structured JSON for active patient including all visit records</p>
+        </div>
+        <div class="export-card" onclick="exportPDF()">
+          <div class="icon">📄</div>
+          <h4>Print / PDF — Current Visit</h4>
+          <p>Formatted clinical record for printing or saving as PDF</p>
+        </div>
+        <div class="export-card" onclick="exportAllJSON()">
+          <div class="icon">💾</div>
+          <h4>Backup — All Data</h4>
+          <p>Full database backup as JSON (all patients, all visits)</p>
+        </div>
+        <div class="export-card" onclick="importData()">
+          <div class="icon">📥</div>
+          <h4>Import / Restore Data</h4>
+          <p>Restore from a previous JSON backup</p>
+        </div>
+        <div class="export-card" onclick="showSummaryStats()">
+          <div class="icon">📉</div>
+          <h4>Cohort Summary Stats</h4>
+          <p>Quick summary statistics across all recorded patients</p>
+        </div>
+      </div>
+
+      <div class="card mt-16" id="summaryStats" style="display:none;">
+        <div class="card-header"><h3>📉 Cohort Summary</h3></div>
+        <div class="card-body" id="summaryContent"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Hidden file input for import -->
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+
+<script>
+// ══════════════════════════════════════════════
+// WHO GROWTH DATA (simplified LMS/SD reference)
+// Weight-for-age (kg), Length-for-age (cm), HC-for-age (cm)
+// Ages 0-24 months, corrected
+// ══════════════════════════════════════════════
+
+// WHO Weight-for-age boys (months 0-24): [month, -3SD, -2SD, median, +2SD, +3SD]
+const WHO_W_BOYS = [
+  [0,2.1,2.5,3.3,4.4,5.0],[1,2.9,3.4,4.5,5.8,6.6],[2,3.8,4.4,5.6,7.1,8.0],
+  [3,4.4,5.0,6.4,8.0,9.0],[4,4.9,5.6,7.0,8.7,9.7],[5,5.3,6.0,7.5,9.3,10.4],
+  [6,5.7,6.4,7.9,9.8,10.9],[7,5.9,6.7,8.3,10.3,11.4],[8,6.2,7.0,8.6,10.7,11.9],
+  [9,6.4,7.2,8.9,11.0,12.3],[10,6.6,7.5,9.2,11.4,12.7],[11,6.8,7.7,9.4,11.7,13.0],
+  [12,6.9,7.8,9.6,12.0,13.3],[13,7.1,8.0,9.9,12.3,13.7],[14,7.2,8.2,10.1,12.6,14.0],
+  [15,7.4,8.4,10.3,12.8,14.3],[16,7.5,8.5,10.5,13.1,14.6],[17,7.7,8.7,10.7,13.4,14.9],
+  [18,7.8,8.8,10.9,13.7,15.3],[19,8.0,9.0,11.1,13.9,15.6],[20,8.1,9.2,11.3,14.2,15.9],
+  [21,8.2,9.3,11.5,14.5,16.2],[22,8.4,9.5,11.8,14.7,16.5],[23,8.5,9.7,12.0,15.0,16.8],
+  [24,8.6,9.8,12.2,15.3,17.1]
+];
+const WHO_W_GIRLS = [
+  [0,2.0,2.4,3.2,4.2,4.8],[1,2.7,3.2,4.2,5.5,6.2],[2,3.4,4.0,5.1,6.6,7.5],
+  [3,4.0,4.6,5.8,7.5,8.5],[4,4.4,5.1,6.4,8.2,9.3],[5,4.8,5.5,6.9,8.8,9.9],
+  [6,5.1,5.8,7.3,9.3,10.5],[7,5.3,6.1,7.6,9.8,11.0],[8,5.6,6.4,7.9,10.2,11.5],
+  [9,5.8,6.6,8.2,10.5,11.9],[10,5.9,6.8,8.5,10.9,12.3],[11,6.1,7.0,8.7,11.2,12.6],
+  [12,6.3,7.2,8.9,11.5,13.0],[13,6.4,7.3,9.2,11.8,13.4],[14,6.6,7.5,9.4,12.1,13.7],
+  [15,6.7,7.7,9.6,12.4,14.1],[16,6.9,7.9,9.8,12.6,14.4],[17,7.0,8.1,10.0,12.9,14.7],
+  [18,7.2,8.2,10.2,13.2,15.0],[19,7.3,8.4,10.4,13.5,15.4],[20,7.5,8.6,10.6,13.7,15.7],
+  [21,7.6,8.7,10.9,14.0,16.0],[22,7.8,8.9,11.1,14.3,16.4],[23,7.9,9.1,11.3,14.6,16.7],
+  [24,8.1,9.2,11.5,14.8,17.0]
+];
+
+// WHO Length-for-age boys (cm)
+const WHO_L_BOYS = [
+  [0,44.2,46.1,49.9,53.7,55.6],[1,48.9,50.8,54.7,58.6,60.6],[2,52.4,54.4,58.4,62.4,64.4],
+  [3,55.3,57.3,61.4,65.5,67.6],[4,57.6,59.7,63.9,68.0,70.1],[5,59.6,61.7,65.9,70.1,72.2],
+  [6,61.2,63.3,67.6,71.9,74.0],[7,62.7,64.8,69.2,73.5,75.7],[8,64.0,66.2,70.6,75.0,77.2],
+  [9,65.2,67.5,72.0,76.5,78.7],[10,66.4,68.7,73.3,77.9,80.1],[11,67.6,69.9,74.5,79.2,81.5],
+  [12,68.6,71.0,75.7,80.5,82.9],[13,69.6,72.1,76.9,81.8,84.2],[14,70.6,73.1,78.0,83.0,85.5],
+  [15,71.6,74.1,79.1,84.2,86.7],[16,72.5,75.0,80.2,85.4,87.9],[17,73.3,75.9,81.2,86.5,89.1],
+  [18,74.2,76.9,82.3,87.7,90.3],[19,75.0,77.7,83.2,88.8,91.4],[20,75.8,78.6,84.2,89.8,92.5],
+  [21,76.5,79.4,85.1,90.9,93.6],[22,77.2,80.2,86.0,91.9,94.7],[23,78.0,81.0,86.9,92.9,95.8],
+  [24,78.7,81.7,87.8,93.9,96.9]
+];
+const WHO_L_GIRLS = [
+  [0,43.6,45.4,49.1,52.9,54.7],[1,47.8,49.8,53.7,57.6,59.5],[2,51.0,53.0,57.1,61.1,63.2],
+  [3,53.5,55.6,59.8,64.0,66.1],[4,55.6,57.8,62.1,66.4,68.6],[5,57.4,59.6,64.0,68.5,70.7],
+  [6,58.9,61.2,65.7,70.3,72.5],[7,60.3,62.7,67.3,71.9,74.2],[8,61.7,64.0,68.7,73.5,75.8],
+  [9,62.9,65.3,70.1,75.0,77.4],[10,64.1,66.5,71.5,76.4,78.9],[11,65.2,67.7,72.8,77.8,80.3],
+  [12,66.3,68.9,74.0,79.2,81.7],[13,67.3,70.0,75.2,80.5,83.1],[14,68.3,71.0,76.4,81.7,84.4],
+  [15,69.3,72.0,77.5,83.0,85.7],[16,70.2,73.0,78.6,84.2,87.0],[17,71.1,73.9,79.7,85.4,88.2],
+  [18,71.9,74.9,80.7,86.5,89.4],[19,72.8,75.8,81.7,87.6,90.6],[20,73.7,76.7,82.7,88.7,91.7],
+  [21,74.5,77.5,83.7,89.8,92.8],[22,75.3,78.4,84.6,90.8,93.9],[23,76.0,79.3,85.5,91.9,95.0],
+  [24,76.0,79.3,86.4,93.0,96.1]
+];
+
+// WHO HC-for-age boys (cm)
+const WHO_HC_BOYS = [
+  [0,31.9,33.0,34.5,36.0,36.9],[1,34.9,36.1,37.9,39.6,40.6],[2,36.8,38.1,39.7,41.3,42.2],
+  [3,38.1,39.5,41.0,42.5,43.3],[4,39.2,40.5,42.0,43.5,44.3],[5,40.1,41.5,43.0,44.5,45.3],
+  [6,40.9,42.4,43.9,45.4,46.2],[7,41.7,43.1,44.7,46.3,47.1],[8,42.3,43.7,45.3,46.9,47.8],
+  [9,42.8,44.3,45.8,47.4,48.3],[10,43.2,44.7,46.3,47.9,48.8],[11,43.6,45.2,46.8,48.5,49.4],
+  [12,44.0,45.5,47.2,48.9,49.8],[13,44.3,45.8,47.5,49.2,50.1],[14,44.5,46.1,47.8,49.5,50.4],
+  [15,44.8,46.3,48.1,49.8,50.7],[16,45.0,46.6,48.3,50.1,51.0],[17,45.2,46.8,48.5,50.3,51.2],
+  [18,45.4,47.0,48.8,50.6,51.5],[19,45.6,47.2,49.0,50.8,51.7],[20,45.7,47.4,49.2,51.0,51.9],
+  [21,45.9,47.5,49.3,51.2,52.1],[22,46.0,47.7,49.5,51.3,52.3],[23,46.2,47.8,49.7,51.5,52.4],
+  [24,46.3,48.0,49.8,51.7,52.6]
+];
+const WHO_HC_GIRLS = [
+  [0,31.5,32.7,33.9,35.1,35.7],[1,34.3,35.5,37.0,38.4,39.1],[2,36.1,37.4,39.1,40.7,41.5],
+  [3,37.4,38.7,40.5,42.2,43.1],[4,38.4,39.7,41.6,43.4,44.3],[5,39.3,40.7,42.5,44.3,45.2],
+  [6,40.0,41.4,43.3,45.1,46.0],[7,40.7,42.1,44.0,45.8,46.7],[8,41.3,42.7,44.5,46.4,47.3],
+  [9,41.8,43.2,45.0,46.8,47.7],[10,42.2,43.6,45.5,47.3,48.2],[11,42.6,44.0,45.9,47.8,48.7],
+  [12,43.0,44.4,46.3,48.2,49.1],[13,43.3,44.8,46.7,48.6,49.5],[14,43.6,45.1,47.0,48.9,49.8],
+  [15,43.9,45.4,47.3,49.2,50.2],[16,44.1,45.7,47.6,49.5,50.5],[17,44.4,45.9,47.8,49.7,50.7],
+  [18,44.6,46.1,48.1,50.0,51.0],[19,44.8,46.3,48.3,50.2,51.2],[20,44.9,46.5,48.5,50.4,51.4],
+  [21,45.1,46.7,48.7,50.7,51.7],[22,45.2,46.8,48.9,50.9,51.9],[23,45.4,47.0,49.0,51.0,52.0],
+  [24,45.5,47.2,49.2,51.2,52.2]
+];
+
+// ══════════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════════
+let db = JSON.parse(localStorage.getItem('infantFollowDB') || '{"patients":{},"visits":{}}');
+let currentPatientId = null;
+let currentVisitId = null;
+let growthChartInstance = null;
+let currentDevAge = null;
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.onload = function() {
+  // Set today's date
+  document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+  renderPatientSelector();
+  renderDevContent(3);
+  renderGrowthChart();
+};
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showSection(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'chart') renderGrowthChart();
+  if (name === 'visits') renderVisitsTable();
+}
+
+// ══════════════════════════════════════════════
+// AGE CALCULATIONS
+// ══════════════════════════════════════════════
+function computeAges() {
+  const dob = document.getElementById('dob').value;
+  const ga = parseFloat(document.getElementById('gaBirth').value);
+  const visitDate = document.getElementById('visitDate').value;
+
+  if (!dob || !visitDate) return;
+
+  const dobDate = new Date(dob);
+  const visitDt = new Date(visitDate);
+  const diffMs = visitDt - dobDate;
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  const chronoWeeks = diffDays / 7;
+  const chronoMonths = diffDays / 30.44;
+
+  // Corrected age = chronological age - weeks of prematurity
+  let corrWeeks = chronoWeeks;
+  let correctionWeeks = 0;
+  let useCorr = false;
+
+  if (!isNaN(ga) && ga > 0) {
+    correctionWeeks = 40 - ga;
+    corrWeeks = chronoWeeks - correctionWeeks;
+    const corrMonths = corrWeeks / 4.33;
+    // Use corrected until 24 months corrected
+    useCorr = corrMonths < 24;
+    const corrMonthsRound = Math.round(corrMonths * 10) / 10;
+    const chronoMonthsRound = Math.round(chronoMonths * 10) / 10;
+
+    document.getElementById('chronoAge').textContent = chronoMonthsRound;
+    document.getElementById('correctedAge').textContent = corrMonthsRound;
+    document.getElementById('correctionValue').textContent = Math.round(correctionWeeks * 10) / 10;
+    document.getElementById('useCorrection').textContent = useCorr ? 'YES' : 'NO';
+    document.getElementById('ageNote').textContent = useCorr ? '(corrected)' : '(chrono age now)';
+
+    document.getElementById('chronoAgeField').value = `${chronoMonthsRound} months (${Math.floor(chronoMonths/12)}y ${Math.round(chronoMonths%12)}m)`;
+    document.getElementById('correctedAgeField').value = corrMonths >= 0 ? `${corrMonthsRound} months CA` : 'Still preterm corrected';
+    document.getElementById('growthAgeNote').textContent = useCorr ? `Using corrected age: ${corrMonthsRound}m` : `Using chrono age: ${chronoMonthsRound}m`;
+
+    // Auto-select developmental age tab
+    const snapAge = snapDevAge(corrMonthsRound);
+    if (snapAge) autoSelectDevTab(snapAge);
+    computeZScores();
+  }
+  autosave();
+}
+
+function getCorrectedAgeMonths() {
+  const dob = document.getElementById('dob').value;
+  const ga = parseFloat(document.getElementById('gaBirth').value);
+  const visitDate = document.getElementById('visitDate').value;
+  if (!dob || !visitDate) return null;
+  const diffDays = (new Date(visitDate) - new Date(dob)) / (1000 * 60 * 60 * 24);
+  const chronoMonths = diffDays / 30.44;
+  if (!isNaN(ga) && ga > 0) {
+    const correctionWeeks = 40 - ga;
+    const corrMonths = (diffDays / 7 - correctionWeeks) / 4.33;
+    return corrMonths < 24 ? corrMonths : chronoMonths;
+  }
+  return chronoMonths;
+}
+
+function snapDevAge(m) {
+  const ages = [3,6,9,12,15,18,24];
+  return ages.reduce((prev, curr) => Math.abs(curr - m) < Math.abs(prev - m) ? curr : prev);
+}
+
+// ══════════════════════════════════════════════
+// Z-SCORE COMPUTATION (simplified WHO LMS)
+// ══════════════════════════════════════════════
+function computeZScores() {
+  const sex = document.getElementById('sex').value;
+  const w = parseFloat(document.getElementById('weight').value);
+  const l = parseFloat(document.getElementById('length').value);
+  const hc = parseFloat(document.getElementById('hc').value);
+  const ageM = getCorrectedAgeMonths();
+  if (!ageM || !sex) return;
+
+  const monthIdx = Math.min(Math.round(ageM), 24);
+  const wData = sex === 'M' ? WHO_W_BOYS : WHO_W_GIRLS;
+  const lData = sex === 'M' ? WHO_L_BOYS : WHO_L_GIRLS;
+  const hcData = sex === 'M' ? WHO_HC_BOYS : WHO_HC_GIRLS;
+
+  function getZ(val, ref) {
+    const row = ref.find(r => r[0] === monthIdx) || ref[ref.length-1];
+    if (!row) return '—';
+    const [,m3,m2,med,p2,p3] = row;
+    // Linear interpolation for Z
+    if (val <= med) {
+      const sd = (med - m2);
+      return sd > 0 ? ((val - med) / sd).toFixed(2) : '—';
+    } else {
+      const sd = (p2 - med);
+      return sd > 0 ? ((val - med) / sd).toFixed(2) : '—';
+    }
+  }
+
+  if (!isNaN(w)) {
+    const z = getZ(w, wData);
+    document.getElementById('wzScore').value = z !== '—' ? `Z = ${z}` : '—';
+    colorZField('wzScore', parseFloat(z));
+  }
+  if (!isNaN(l)) {
+    const z = getZ(l, lData);
+    document.getElementById('lzScore').value = z !== '—' ? `Z = ${z}` : '—';
+    colorZField('lzScore', parseFloat(z));
+  }
+  if (!isNaN(hc)) {
+    const z = getZ(hc, hcData);
+    document.getElementById('hczScore').value = z !== '—' ? `Z = ${z}` : '—';
+    colorZField('hczScore', parseFloat(z));
+  }
+}
+
+function colorZField(id, z) {
+  const el = document.getElementById(id);
+  if (isNaN(z)) return;
+  el.style.background = z < -2 || z > 2 ? 'var(--red-light)' : z < -1 || z > 1 ? 'var(--amber-light)' : 'var(--green-light)';
+  el.style.color = z < -2 || z > 2 ? 'var(--red)' : z < -1 || z > 1 ? 'var(--amber)' : 'var(--green)';
+  el.style.borderColor = el.style.color;
+}
+
+// ══════════════════════════════════════════════
+// GROWTH CHART
+// ══════════════════════════════════════════════
+function renderGrowthChart() {
+  const sex = document.getElementById('sex').value || 'M';
+  const param = document.getElementById('chartParam') ? document.getElementById('chartParam').value : 'weight';
+  const dob = document.getElementById('dob').value;
+  const ga = parseFloat(document.getElementById('gaBirth').value);
+
+  let refData, label, unit;
+  if (param === 'weight') {
+    refData = sex === 'M' ? WHO_W_BOYS : WHO_W_GIRLS;
+    label = 'Weight'; unit = 'kg';
+  } else if (param === 'length') {
+    refData = sex === 'M' ? WHO_L_BOYS : WHO_L_GIRLS;
+    label = 'Length/Height'; unit = 'cm';
+  } else {
+    refData = sex === 'M' ? WHO_HC_BOYS : WHO_HC_GIRLS;
+    label = 'Head Circumference'; unit = 'cm';
+  }
+
+  const labels = refData.map(r => r[0] + 'm');
+  const m3 = refData.map(r => r[1]);
+  const m2 = refData.map(r => r[2]);
+  const med = refData.map(r => r[3]);
+  const p2 = refData.map(r => r[4]);
+  const p3 = refData.map(r => r[5]);
+
+  // Build patient data points from visits
+  const patientPoints = [];
+  if (currentPatientId && db.visits[currentPatientId]) {
+    const visits = Object.values(db.visits[currentPatientId]).sort((a,b) => new Date(a.visitDate)-new Date(b.visitDate));
+    visits.forEach(v => {
+      if (!v.visitDate || !dob) return;
+      const diffDays = (new Date(v.visitDate) - new Date(dob)) / (1000*60*60*24);
+      const chronoMonths = diffDays / 30.44;
+      let plotAge = chronoMonths;
+      if (!isNaN(ga)) {
+        const corrMonths = (diffDays/7 - (40-ga)) / 4.33;
+        plotAge = corrMonths < 24 ? corrMonths : chronoMonths;
+      }
+      const val = param === 'weight' ? v.weight : param === 'length' ? v.length : v.hc;
+      if (val && plotAge >= 0) patientPoints.push({x: Math.round(plotAge*10)/10, y: parseFloat(val)});
+    });
+  }
+  // Add current form values
+  const w = parseFloat(document.getElementById('weight').value);
+  const l = parseFloat(document.getElementById('length').value);
+  const hcV = parseFloat(document.getElementById('hc').value);
+  const curAge = getCorrectedAgeMonths();
+  const curVal = param === 'weight' ? w : param === 'length' ? l : hcV;
+  if (!isNaN(curVal) && curAge !== null) {
+    patientPoints.push({x: Math.round(curAge*10)/10, y: curVal});
+  }
+
+  // Convert to indexed for display
+  const allAgeMonths = refData.map(r=>r[0]);
+  const patDatasets = patientPoints.length > 0 ? [{
+    label: `${label} (patient)`,
+    data: patientPoints.map(p => {
+      // find closest index
+      const idx = allAgeMonths.reduce((a,b,i) => Math.abs(b-p.x)<Math.abs(allAgeMonths[a]-p.x)?i:a, 0);
+      return {x: idx, y: p.y, xLabel: p.x+'m'};
+    }),
+    borderColor: '#1565c0',
+    backgroundColor: '#1565c020',
+    pointBackgroundColor: '#1565c0',
+    pointRadius: 6,
+    pointHoverRadius: 8,
+    borderWidth: 2.5,
+    tension: 0.3,
+    fill: false,
+    order: 0
+  }] : [];
+
+  const lineOpts = (color, lw=1.5, dash=[]) => ({
+    borderColor: color, borderWidth: lw, borderDash: dash,
+    pointRadius: 0, fill: false, tension: 0.3
+  });
+
+  const datasets = [
+    { label: '-3 SD', data: m3, ...lineOpts('#ef5350',1.5,[6,3]) },
+    { label: '-2 SD', data: m2, ...lineOpts('#ff9800',2,[]) },
+    { label: 'Median', data: med, ...lineOpts('#00695c',2.5,[]) },
+    { label: '+2 SD', data: p2, ...lineOpts('#ff9800',2,[]) },
+    { label: '+3 SD', data: p3, ...lineOpts('#ef5350',1.5,[6,3]) },
+    ...patDatasets
+  ];
+
+  const ctx = document.getElementById('growthChart');
+  if (growthChartInstance) growthChartInstance.destroy();
+  growthChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => `Age: ${labels[items[0].dataIndex]}`,
+            label: (item) => `${item.dataset.label}: ${item.formattedValue} ${unit}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Age (months — corrected until 24m)', font: {size:12} },
+          grid: { color: '#f0f0f0' }
+        },
+        y: {
+          title: { display: true, text: `${label} (${unit})`, font: {size:12} },
+          grid: { color: '#f0f0f0' }
+        }
+      }
+    }
+  });
+
+  const noteBox = document.getElementById('chartNoteBox');
+  if (noteBox) {
+    const corrMonths = getCorrectedAgeMonths();
+    if (corrMonths !== null && !isNaN(ga)) {
+      const useCorr = corrMonths < 24;
+      noteBox.textContent = useCorr
+        ? `📌 Plotting on corrected age axis (${Math.round(corrMonths*10)/10}m CA) — WHO standard`
+        : `📌 Plotting on chronological age (>24m corrected) — WHO standard`;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// DEVELOPMENTAL CONTENT
+// ══════════════════════════════════════════════
+const DEV_DATA = {
+  3: {
+    'A. Gross Motor': ['Head up briefly prone','Midline hands','Symmetric movements','Improved head control'],
+    'B. Fine Motor / Vision': ['Fix and tracks 90°','Opens hands','Hands-to-mouth'],
+    'C. Language / Communication': ['Cooing','Turns to voice'],
+    'D. Social / Adaptive': ['Social smile','Consolable','Watches face']
+  },
+  6: {
+    'A. Gross Motor': ['Good head control','Rolls both ways','Pushes up','Sits with support'],
+    'B. Fine Motor / Vision': ['Reaches','Transfers','Explores with mouth'],
+    'C. Language / Communication': ['Laughs','Babbles','Responds to name'],
+    'D. Social / Adaptive': ['Stranger anxiety beginning','Explores hands and feet']
+  },
+  9: {
+    'A. Gross Motor': ['Sits without support','Gets to sitting','Crawls / commando','Bears weight'],
+    'B. Fine Motor / Vision': ['Inferior pincer','Transfers well','Bangs objects'],
+    'C. Language / Communication': ['Canonical babbling','Responds to name','Understands "no"'],
+    'D. Social / Adaptive': ['Peek-a-boo','Object permanence emerging']
+  },
+  12: {
+    'A. Gross Motor': ['Pulls to stand','Cruises','Brief independent stand'],
+    'B. Fine Motor / Vision': ['Mature pincer','Points','2-block tower'],
+    'C. Language / Communication': ['1–2 words','Waves bye','Follows simple commands'],
+    'D. Social / Adaptive': ['Interactive games','Points to request or show']
+  },
+  15: {
+    'A. Gross Motor': ['Walks independently','Climbs furniture','Squats to pick objects'],
+    'B. Fine Motor / Vision': ['Scribbles','Uses spoon partially','Tower 2–3 blocks'],
+    'C. Language / Communication': ['5–10 words','Imitates sounds','Understands simple phrases'],
+    'D. Social / Adaptive': ['Imitates actions','Brings objects to show']
+  },
+  18: {
+    'A. Gross Motor': ['Runs','Walks up steps with help','Throws ball'],
+    'B. Fine Motor / Vision': ['Turns book pages','Tower 3–4 blocks','Scribbles'],
+    'C. Language / Communication': ['10–20 words','Points to body parts','Follows 2-step commands'],
+    'D. Social / Adaptive': ['Parallel play','Shows affection']
+  },
+  24: {
+    'A. Gross Motor': ['Runs well','Jumps','Kicks ball','Walks up and down stairs'],
+    'B. Fine Motor / Vision': ['Tower 4–6 blocks','Draws line','Uses spoon and cup well'],
+    'C. Language / Communication': ['50+ words','2-word phrases','Names objects','Follows 2-step commands'],
+    'D. Social / Adaptive': ['Pretend play','Helps with simple tasks','Engages with peers']
+  }
+};
+
+function renderDevContent(ageM) {
+  const data = DEV_DATA[ageM];
+  if (!data) return;
+  currentDevAge = ageM;
+  const container = document.getElementById('devContent');
+  let html = '';
+  for (const [domain, items] of Object.entries(data)) {
+    html += `<div class="dev-domain"><h4>${domain}</h4><div class="check-group">`;
+    items.forEach(item => {
+      const key = `dev_${ageM}_${item.replace(/\s+/g,'_')}`;
+      html += `<label class="check-item" onclick="toggleCheck(this)" data-key="${key}"><span class="check-box"></span>${item}</label>`;
+    });
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function selectDevAge(age, el) {
+  document.querySelectorAll('.dev-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderDevContent(age);
+}
+
+function autoSelectDevTab(age) {
+  document.querySelectorAll('.dev-tab').forEach(t => {
+    t.classList.remove('active', 'auto');
+    if (parseInt(t.dataset.age) === age) { t.classList.add('active', 'auto'); }
+  });
+  renderDevContent(age);
+}
+
+// ══════════════════════════════════════════════
+// CHECKBOX INTERACTIONS
+// ══════════════════════════════════════════════
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  autosave();
+}
+
+function toggleImpression(el) {
+  el.classList.toggle('selected');
+  autosave();
+}
+
+// ══════════════════════════════════════════════
+// PATIENT MANAGEMENT
+// ══════════════════════════════════════════════
+function newPatient() {
+  const name = prompt('Enter patient name:');
+  if (!name) return;
+  const id = 'P' + Date.now();
+  db.patients[id] = { id, name };
+  db.visits[id] = {};
+  saveDB();
+  renderPatientSelector();
+  document.getElementById('patientSelector').value = id;
+  loadPatient(id);
+}
+
+function loadPatient(id) {
+  currentPatientId = id;
+  if (!id) return;
+  const p = db.patients[id];
+  if (p && p.demographics) {
+    // Load saved demographics
+    const d = p.demographics;
+    Object.entries(d).forEach(([k,v]) => {
+      const el = document.getElementById(k);
+      if (el) el.value = v;
+    });
+    computeAges();
+    computeZScores();
+  }
+  renderVisitsTable();
+  renderGrowthChart();
+}
+
+function renderPatientSelector() {
+  const sel = document.getElementById('patientSelector');
+  sel.innerHTML = '<option value="">— Select patient —</option>';
+  Object.values(db.patients).forEach(p => {
+    sel.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// VISIT MANAGEMENT
+// ══════════════════════════════════════════════
+function newVisit() {
+  if (!currentPatientId) {
+    alert('Please select or create a patient first.');
+    return;
+  }
+  // Clear form fields for new visit
+  ['weight','length','hc','resp','cardiac','neuro','vision','hearing','endo','meds',
+   'otherConcerns','feedingNotes','otherInv','planNotes','otherImpression','formulaSpec','reflux'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelectorAll('.check-item.checked').forEach(el => el.classList.remove('checked'));
+  document.querySelectorAll('.imp-pill.selected').forEach(el => el.classList.remove('selected'));
+  document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+  computeAges();
+  currentVisitId = null;
+  showSection('demographics', document.querySelector('.nav-item'));
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+}
+
+function saveVisit() {
+  if (!currentPatientId) {
+    alert('Please select a patient first.');
+    return;
+  }
+  const visitId = currentVisitId || 'V' + Date.now();
+  currentVisitId = visitId;
+
+  const getChecked = (groupId) => {
+    const group = document.getElementById(groupId);
+    if (!group) return [];
+    return Array.from(group.querySelectorAll('.check-item.checked')).map(el => el.textContent.trim());
+  };
+
+  const getImpressions = () =>
+    Array.from(document.querySelectorAll('#impressionGroup .imp-pill.selected')).map(el => el.textContent.trim());
+
+  const visit = {
+    id: visitId,
+    visitDate: document.getElementById('visitDate').value,
+    clinician: document.getElementById('clinician').value,
+    chronoAge: document.getElementById('chronoAgeField').value,
+    correctedAge: document.getElementById('correctedAgeField').value,
+    weight: document.getElementById('weight').value,
+    length: document.getElementById('length').value,
+    hc: document.getElementById('hc').value,
+    chartUsed: document.getElementById('chartUsed').value,
+    growthVelocity: document.getElementById('growthVelocity').value,
+    wzScore: document.getElementById('wzScore').value,
+    lzScore: document.getElementById('lzScore').value,
+    hczScore: document.getElementById('hczScore').value,
+    feedingType: getChecked('feedingType'),
+    oralMotor: document.getElementById('oralMotor').value,
+    aspiration: document.getElementById('aspiration').value,
+    reflux: document.getElementById('reflux').value,
+    parentalConcerns: getChecked('parentalConcerns'),
+    otherConcerns: document.getElementById('otherConcerns').value,
+    resp: document.getElementById('resp').value,
+    cardiac: document.getElementById('cardiac').value,
+    neuro: document.getElementById('neuro').value,
+    vision: document.getElementById('vision').value,
+    hearing: document.getElementById('hearing').value,
+    endo: document.getElementById('endo').value,
+    meds: document.getElementById('meds').value,
+    therapies: getChecked('therapyGroup'),
+    investigations: getChecked('invGroup'),
+    counselling: getChecked('counselGroup'),
+    planNotes: document.getElementById('planNotes').value,
+    impression: getImpressions(),
+    otherImpression: document.getElementById('otherImpression').value,
+    devAge: currentDevAge,
+    redFlags: getChecked('redFlagsGroup')
+  };
+
+  db.visits[currentPatientId][visitId] = visit;
+  // Save demographics
+  db.patients[currentPatientId].demographics = {
+    patientName: document.getElementById('patientName').value,
+    myKID: document.getElementById('myKID').value,
+    mrn: document.getElementById('mrn').value,
+    dob: document.getElementById('dob').value,
+    gaBirth: document.getElementById('gaBirth').value,
+    birthWeight: document.getElementById('birthWeight').value,
+    sex: document.getElementById('sex').value,
+    ethnicity: document.getElementById('ethnicity').value,
+    guardian: document.getElementById('guardian').value,
+    contact: document.getElementById('contact').value,
+  };
+  saveDB();
+  renderVisitsTable();
+  alert(`✅ Visit saved successfully!\n${visit.visitDate}`);
+}
+
+function renderVisitsTable() {
+  const tbody = document.getElementById('visitsBody');
+  if (!currentPatientId || !db.visits[currentPatientId]) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink-light);padding:24px;">No visits recorded</td></tr>';
+    return;
+  }
+  const visits = Object.values(db.visits[currentPatientId]).sort((a,b) => new Date(b.visitDate)-new Date(a.visitDate));
+  if (!visits.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink-light);padding:24px;">No visits recorded yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visits.map(v => {
+    const imp = v.impression && v.impression.length ? v.impression[0].replace(/^[^\s]+\s/,'').substring(0,30) : '—';
+    const impClass = imp.includes('Normal') ? 'badge-green' : imp.includes('High-risk') || imp.includes('🔴') ? 'badge-red' : 'badge-amber';
+    return `<tr>
+      <td><strong>${v.visitDate || '—'}</strong></td>
+      <td>${v.chronoAge || '—'}</td>
+      <td>${v.correctedAge || '—'}</td>
+      <td>${v.weight || '—'}</td>
+      <td>${v.length || '—'}</td>
+      <td>${v.hc || '—'}</td>
+      <td><span class="badge ${impClass}">${imp}</span></td>
+      <td class="no-print">
+        <button class="btn btn-sm btn-teal" onclick="loadVisit('${v.id}')">Load</button>
+        <button class="btn btn-sm btn-red" onclick="deleteVisit('${v.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function loadVisit(visitId) {
+  const v = db.visits[currentPatientId][visitId];
+  if (!v) return;
+  currentVisitId = visitId;
+  document.getElementById('visitDate').value = v.visitDate || '';
+  document.getElementById('clinician').value = v.clinician || '';
+  document.getElementById('weight').value = v.weight || '';
+  document.getElementById('length').value = v.length || '';
+  document.getElementById('hc').value = v.hc || '';
+  document.getElementById('chartUsed').value = v.chartUsed || 'WHO';
+  document.getElementById('growthVelocity').value = v.growthVelocity || '';
+  document.getElementById('oralMotor').value = v.oralMotor || '';
+  document.getElementById('aspiration').value = v.aspiration || '';
+  document.getElementById('reflux').value = v.reflux || '';
+  document.getElementById('otherConcerns').value = v.otherConcerns || '';
+  document.getElementById('resp').value = v.resp || '';
+  document.getElementById('cardiac').value = v.cardiac || '';
+  document.getElementById('neuro').value = v.neuro || '';
+  document.getElementById('vision').value = v.vision || '';
+  document.getElementById('hearing').value = v.hearing || '';
+  document.getElementById('endo').value = v.endo || '';
+  document.getElementById('meds').value = v.meds || '';
+  document.getElementById('planNotes').value = v.planNotes || '';
+  document.getElementById('otherImpression').value = v.otherImpression || '';
+  document.getElementById('feedingNotes').value = v.feedingNotes || '';
+  computeAges();
+  computeZScores();
+  renderGrowthChart();
+  showSection('demographics', document.querySelector('.nav-item'));
+}
+
+function deleteVisit(visitId) {
+  if (!confirm('Delete this visit?')) return;
+  delete db.visits[currentPatientId][visitId];
+  saveDB();
+  renderVisitsTable();
+}
+
+// ══════════════════════════════════════════════
+// AUTOSAVE
+// ══════════════════════════════════════════════
+let autosaveTimer;
+function autosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    if (!currentPatientId) return;
+    // Save current patient demographics silently
+    if (!db.patients[currentPatientId]) return;
+    db.patients[currentPatientId].demographics = {
+      patientName: document.getElementById('patientName').value,
+      myKID: document.getElementById('myKID').value,
+      mrn: document.getElementById('mrn').value,
+      dob: document.getElementById('dob').value,
+      gaBirth: document.getElementById('gaBirth').value,
+      birthWeight: document.getElementById('birthWeight').value,
+      sex: document.getElementById('sex').value,
+      ethnicity: document.getElementById('ethnicity').value,
+      guardian: document.getElementById('guardian').value,
+      contact: document.getElementById('contact').value,
+    };
+    saveDB();
+  }, 1500);
+}
+
+function saveDB() {
+  localStorage.setItem('infantFollowDB', JSON.stringify(db));
+}
+
+// ══════════════════════════════════════════════
+// EXPORT FUNCTIONS
+// ══════════════════════════════════════════════
+function exportVisitsCSV() {
+  const rows = [['PatientName','MRN','DOB','GestationalAge','Sex','VisitDate','ChronoAge','CorrectedAge','Weight_kg','Length_cm','HC_cm','WeightZ','LengthZ','HCZ','GrowthVelocity','FeedingType','OralMotor','Aspiration','Therapies','Investigations','Impression','RedFlags']];
+  Object.entries(db.visits).forEach(([patId, visits]) => {
+    const p = db.patients[patId];
+    const d = p && p.demographics ? p.demographics : {};
+    Object.values(visits).forEach(v => {
+      rows.push([
+        d.patientName || '',
+        d.mrn || '',
+        d.dob || '',
+        d.gaBirth || '',
+        d.sex || '',
+        v.visitDate || '',
+        v.chronoAge || '',
+        v.correctedAge || '',
+        v.weight || '',
+        v.length || '',
+        v.hc || '',
+        v.wzScore || '',
+        v.lzScore || '',
+        v.hczScore || '',
+        v.growthVelocity || '',
+        (v.feedingType||[]).join('; '),
+        v.oralMotor || '',
+        v.aspiration || '',
+        (v.therapies||[]).join('; '),
+        (v.investigations||[]).join('; '),
+        (v.impression||[]).join('; '),
+        (v.redFlags||[]).join('; ')
+      ].map(c => `"${String(c).replace(/"/g,'""')}"`));
+    });
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  downloadFile('infant_followup_export.csv', csv, 'text/csv');
+}
+
+function exportPatientJSON() {
+  if (!currentPatientId) return alert('Select a patient first.');
+  const data = { patient: db.patients[currentPatientId], visits: db.visits[currentPatientId] };
+  downloadFile(`patient_${currentPatientId}.json`, JSON.stringify(data, null, 2), 'application/json');
+}
+
+function exportAllJSON() {
+  downloadFile('infant_followup_backup.json', JSON.stringify(db, null, 2), 'application/json');
+}
+
+function importData() {
+  document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported.patients && imported.visits) {
+        Object.assign(db.patients, imported.patients);
+        Object.assign(db.visits, imported.visits);
+      } else if (imported.patient && imported.visits) {
+        db.patients[imported.patient.id] = imported.patient;
+        db.visits[imported.patient.id] = imported.visits;
+      }
+      saveDB();
+      renderPatientSelector();
+      alert('✅ Data imported successfully!');
+    } catch {
+      alert('❌ Invalid JSON file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+function printRecord() {
+  window.print();
+}
+
+function exportPDF() {
+  window.print();
+}
+
+function showSummaryStats() {
+  const box = document.getElementById('summaryStats');
+  const content = document.getElementById('summaryContent');
+  box.style.display = 'block';
+
+  let totalPatients = Object.keys(db.patients).length;
+  let totalVisits = 0;
+  let weights = [], lengths = [], hcs = [];
+  let impressions = {};
+
+  Object.entries(db.visits).forEach(([pid, visits]) => {
+    const vArr = Object.values(visits);
+    totalVisits += vArr.length;
+    vArr.forEach(v => {
+      if (v.weight) weights.push(parseFloat(v.weight));
+      if (v.length) lengths.push(parseFloat(v.length));
+      if (v.hc) hcs.push(parseFloat(v.hc));
+      (v.impression||[]).forEach(imp => { impressions[imp] = (impressions[imp]||0)+1; });
+    });
+  });
+
+  const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2) : '—';
+
+  let impHTML = Object.entries(impressions).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+    `<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>${k}</span><span class="badge badge-blue">${v}</span></div>`
+  ).join('');
+
+  content.innerHTML = `
+    <div class="form-grid form-grid-4" style="margin-bottom:16px;">
+      <div style="text-align:center; padding:12px; background:var(--teal-light); border-radius:8px;">
+        <div style="font-size:28px; font-weight:700; color:var(--teal)">${totalPatients}</div>
+        <div style="font-size:12px; color:var(--ink-mid)">Total Patients</div>
+      </div>
+      <div style="text-align:center; padding:12px; background:var(--blue-light); border-radius:8px;">
+        <div style="font-size:28px; font-weight:700; color:var(--blue)">${totalVisits}</div>
+        <div style="font-size:12px; color:var(--ink-mid)">Total Visits</div>
+      </div>
+      <div style="text-align:center; padding:12px; background:var(--green-light); border-radius:8px;">
+        <div style="font-size:28px; font-weight:700; color:var(--green)">${avg(weights)} kg</div>
+        <div style="font-size:12px; color:var(--ink-mid)">Mean Weight</div>
+      </div>
+      <div style="text-align:center; padding:12px; background:var(--purple-light); border-radius:8px;">
+        <div style="font-size:28px; font-weight:700; color:var(--purple)">${avg(lengths)} cm</div>
+        <div style="font-size:12px; color:var(--ink-mid)">Mean Length</div>
+      </div>
+    </div>
+    <div><h4 style="margin-bottom:8px; font-size:13px; color:var(--ink-mid); font-weight:700; text-transform:uppercase;">Impression Distribution</h4>${impHTML || '<span class="text-muted">No impressions recorded yet</span>'}</div>
+  `;
+}
+</script>
+</body>
+</html>
